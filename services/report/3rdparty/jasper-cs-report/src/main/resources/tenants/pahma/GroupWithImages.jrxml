@@ -29,11 +29,9 @@ ORDER by cc.id, ocg.objectcountdate DESC NULLS LAST
 imgs AS (
 SELECT DISTINCT ON (objs.objcsid)
 	objs.objcsid AS objcsid,
-	'https://webapps'
-	|| CASE WHEN get_deplname() ~ 'qa' THEN '-qa' ELSE '' END
-	|| '.cspace.berkeley.edu/pahma/imageserver/blobs/'
-	|| mc.blobcsid
-	|| '/derivatives/Medium/content' AS imgfilepath
+	CASE WHEN mc.blobcsid IS NOT NULL
+		THEN 'cspace://media/' || hmc.name || '/blob/derivatives/Medium/content'
+	END AS imgfilepath
 FROM objs
 LEFT OUTER JOIN relations_common rcmc on (objs.objcsid = rcmc.objectcsid)
 LEFT OUTER JOIN hierarchy hmc ON (rcmc.subjectcsid = hmc.name
