@@ -123,9 +123,9 @@ imagefilepaths AS (
 SELECT DISTINCT ON (eo.obj_csid)
   eo.obj_csid,
   csc.updatedat,
-  'https://webapps' || CASE WHEN GET_DEPLNAME() ~ 'qa' THEN '-qa' ELSE '' END
-    || '.cspace.berkeley.edu/pahma/imageserver/blobs/'
-    || mc.blobcsid || '/derivatives/Medium/content' AS imagefilepath
+  CASE WHEN mc.blobcsid <> ''
+    THEN 'cspace://media/' || hmc.name || '/blob/derivatives/Medium/content'
+  END AS imagefilepath
 FROM exh_objs eo
 JOIN relations_common r ON eo.obj_csid = r.objectcsid
 JOIN hierarchy hmc ON r.subjectcsid = hmc.name
