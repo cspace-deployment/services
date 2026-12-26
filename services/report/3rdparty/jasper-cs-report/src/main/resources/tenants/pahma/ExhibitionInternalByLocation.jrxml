@@ -60,7 +60,7 @@ com.item AS "Label text",
         WHERE h1.name=rcc.subjectcsid AND rcc.objectdocumenttype='Conditioncheck' AND misc.lifecyclestate<>'deleted'
         ORDER BY ccc.conditioncheckassessmentdate DESC
         LIMIT 1) AS "Latest condition note",
-(SELECT 'https://webapps' || case when get_deplname() ~ 'qa' then '-qa' else '' end || '.cspace.berkeley.edu/pahma/imageserver/blobs/'||mc.blobcsid||'/derivatives/Medium/content' 
+(SELECT CASE WHEN mc.blobcsid <> '' THEN 'cspace://media/' || hmd.name || '/blob/derivatives/Medium/content' END
         FROM relations_common rcm
         LEFT OUTER JOIN hierarchy hmd ON (hmd.name=rcm.objectcsid)
         LEFT OUTER JOIN media_pahma mp ON (hmd.id=mp.id AND mp.primarydisplay='true')
