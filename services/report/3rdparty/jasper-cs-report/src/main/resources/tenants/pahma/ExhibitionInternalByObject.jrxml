@@ -122,21 +122,18 @@ ORDER BY 1, 2 DESC
 imagefilepaths AS (
 SELECT DISTINCT ON (eo.obj_csid)
   eo.obj_csid,
-  csc.updatedat,
-  CASE WHEN mc.blobcsid <> ''
-    THEN 'cspace://media/' || hmc.name || '/blob/derivatives/Medium/content'
-  END AS imagefilepath
+  'cspace://media/' || hmc.name || '/blob/derivatives/Medium/content' AS imagefilepath
 FROM exh_objs eo
 JOIN relations_common r ON eo.obj_csid = r.objectcsid
 JOIN hierarchy hmc ON r.subjectcsid = hmc.name
 JOIN media_common mc ON hmc.id = mc.id
-JOIN media_pahma mp ON mc.id = mp.id
 JOIN misc mmc ON mc.id = mmc.id
-JOIN collectionspace_core csc ON mc.id = csc.id
+LEFT OUTER JOIN media_pahma mp ON mc.id = mp.id
+LEFT OUTER JOIN collectionspace_core csc ON mc.id = csc.id
 WHERE r.subjectdocumenttype = 'Media'
-AND mp.primarydisplay IS TRUE
+AND mc.blobcsid <> ''
 AND mmc.lifecyclestate <> 'deleted'
-ORDER BY 1, 2 DESC
+ORDER BY eo.obj_csid, COALESCE(mp.primarydisplay::integer, 0) DESC, csc.updatedat DESC
 )
 
 SELECT
